@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center mt-5">
+        <h1 class="display-4 mb-3">Transit Simulation</h1>
+        <p class="lead text-muted">This prototype is powered by your Software Engineering class diagram models.</p>
+        <hr class="my-4">
+        
+        <div class="card p-4 shadow-sm bg-white">
+            <h3>Welcome, Guest!</h3>
+            <p>To start testing your Python backend models (User, Passenger, Bus), let's simulate a user registration.</p>
+            
+            <!-- Quick Simulator Form -->
+            <form action="/simulate" method="POST" class="row g-3 justify-content-center mt-2">
+                <div class="col-sm-4">
+                    <input type="text" name="name" class="form-control" placeholder="Enter Name" required>
+                </div>
+                <div class="col-sm-4">
+                    <input type="email" name="email" class="form-control" placeholder="Enter Email" required>
+                </div>
+                <div class="col-sm-auto">
+                    <button type="submit" class="btn btn-primary">Run model.register()</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

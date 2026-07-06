@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>🚌 Kathmandu Valley Ring Road Tracker</h2>
+            <a href="/" class="btn btn-outline-secondary btn-sm">Log Out</a>
+        </div>
+
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-body bg-dark text-white rounded">
+                <h5>Welcome back, {{ passenger_name }}!</h5>
+                <small class="text-muted">Simulating Live Route Operations for Account: {{ passenger_email }}</small>
+            </div>
+        </div>
+
+        <div class="card p-3 shadow-sm mb-4">
+            <h4>🗺️ Live Bus Map (Ring Road Circuit)</h4>
+            <div id="map" style="height: 450px; border-radius: 8px;" class="mt-2 shadow-inner"></div>
+        </div>
+
+        <div class="card p-3 shadow-sm mb-4 border-primary">
+            <h4 class="text-primary">📅 Live Departure Timetable</h4>
+            <p class="text-muted">Generated directly via the newly added <code>Schedule</code> domain class.</p>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Schedule ID</th>
+                            <th>Target Bus</th>
+                            <th>Departure Time</th>
+                            <th>Live Status</th>
+                            <th>System Class Log String</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sched in schedules %}
+                        <tr>
+                            <td><code>#{{ sched.id }}</code></td>
+                            <td><span class="badge bg-secondary">Bus {{ sched.bus }}</span></td>
+                            <td><strong>{{ sched.time }}</strong></td>
+                            <td>
+                                {% if "On Time" in sched.status %}
+                                    <span class="badge bg-success">{{ sched.status }}</span>
+                                {% elif "Delayed" in sched.status %}
+                                    <span class="badge bg-danger">{{ sched.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ sched.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td><small class="text-muted italic">"{{ sched.detail }}"</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 p-3 shadow-sm">
+                    <h4>📋 Active Fleet Status</h4>
+                    <div class="table-responsive mt-2">
+                        <table class="table table-sm table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Bus #</th>
+                                    <th>Driver</th>
+                                    <th>Current Stop</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bus in buses %}
+                                <tr>
+                                    <td><span class="badge bg-primary">#{{ bus.id }}</span></td>
+                                    <td><strong>{{ bus.driver }}</strong></td>
+                                    <td><small class="text-muted">{{ bus.location }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <small class="text-secondary mt-2">📡 <strong>Main Gateway Link:</strong> {{ gps_log }}</small>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 p-3 shadow-sm">
+                    <h4>🎫 Ticket Actions</h4>
+                    <p class="text-muted">Simulating interactive validation for the Ring Road Circuit loop.</p>
+                    <p class="text-success fw-bold mb-1">✓ {{ booking_info }}</p>
+                    <p class="text-danger fw-bold">... {{ cancellation_info }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4 p-3 border-danger shadow-sm col-md-10 mx-auto">
+    <h4 class="text-danger">Driver System Interface Emergency Alert</h4>
+    <p class="mb-0 text-muted">{{ driver_alert }}</p>
+</div>
+
+<div class="card mt-4 p-3 shadow-sm col-md-10 mx-auto">
+    <h4>Route, Payment & Notification System</h4>
+    <ul class="mb-0 text-muted">
+        <li><strong>Calculated Fare:</strong> ${{ fare_result }}</li>
+        <li><strong>Payment Gateway Status:</strong> <span class="text-primary">{{ payment_info }}</span></li>
+        <li><strong>Notification System Status:</strong> {{ notification_result }}</li>
+    </ul>
+</div>
+
+<div class="card mt-4 p-3 border-warning shadow-sm bg-light col-md-10 mx-auto">
+    <h4 class="text-warning-emphasis">🛡️ Admin Management Operations</h4>
+    <ul class="mb-0 text-muted">
+        <li>{{ admin_route }}</li>
+        <li>{{ admin_driver }}</li>
+    </ul>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var map = L.map('map').setView([27.695, 85.315], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        var activeBuses = {{ buses | tojson | safe }};
+
+        activeBuses.forEach(function(bus) {
+            L.marker([bus.lat, bus.lng])
+                .addTo(map)
+                .bindPopup("<b>Bus: #" + bus.id + "</b><br>Driver: " + bus.driver + "<br>📍 Location: " + bus.location)
+                .openPopup();
+        });
+    });
+</script>
+{% endblock %}
